@@ -8,6 +8,7 @@ use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
@@ -25,9 +26,24 @@ class ListSales extends Component implements HasActions, HasSchemas, HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => Sale::query())
+            ->query(fn (): Builder => Sale::query()->with(['customer','saleItems']))
             ->columns([
-                //
+                TextColumn::make('customer.name')
+                ->sortable(),
+                TextColumn::make('saleItems.item.name')
+                ->label('Sold Items')
+                ->bulleted()
+                ->limitList(2)
+                ->expandableLimitedList(),
+                TextColumn::make('total')
+                ->money()
+                ->sortable(),
+                TextColumn::make('discount')
+                ->money(),
+                TextColumn::make('paid_amount')
+                ->money(),
+                TextColumn::make('paymentMethod.name'),
+
             ])
             ->filters([
                 //
